@@ -132,9 +132,10 @@
           "default": {},
           "additionalProperties": false,
           "properties": {
-            "pavad-sutampa": {
-              "title": "Veiklavietės pavadinimas sutampa su ūkio subjekto pavadinimu",
-              "type": "boolean"
+            "pavad-nesutampa": {
+              "title": "Veiklavietės pavadinimas nesutampa su ūkio subjekto pavadinimu",
+              "type": "boolean",
+              "default": false
             },
             "pavadinimas": {
               "type": "string",
@@ -143,7 +144,7 @@
           },
           "if": {
             "properties": {
-              "pavad-sutampa": { "const": false }
+              "pavad-nesutampa": { "const": false }
             }
           },
           "then": {
@@ -1876,6 +1877,75 @@
   },
   "allOf": [
     {
+      "if": {
+        "properties": {
+          "veiklos": {
+            "required": ["veikla"],
+            "anyOf": [
+              {
+                "properties": {
+                  "veikla": { "enum": ["29", "30", "31", "32", "33", "35", "68"] }
+                }
+              },
+              {
+                "properties": {
+                  "veikla": { "const": "25" },
+                  "detalizacija": {
+                    "allOf": [
+                      { "contains": { "$ref": "#/definitions/turi-kategorija-1" } },
+                      { "contains": { "$ref": "#/definitions/turi-kategorija-2" } }
+                    ]
+                  }
+                },
+                "required": ["detalizacija"]
+              },
+              {
+                "properties": {
+                  "veikla": { "const": "34" },
+                  "detalizacija": {
+                    "anyOf": [
+                      {
+                        "allOf": [
+                          { "contains": { "$ref": "#/definitions/turi-kategorija-1" } },
+                          { "contains": { "$ref": "#/definitions/turi-kategorija-2" } }
+                        ]
+                      },
+                      {
+                        "allOf": [
+                          { "contains": { "$ref": "#/definitions/turi-kategorija-1" } },
+                          { "contains": { "$ref": "#/definitions/turi-kategorija-3" } }
+                        ]
+                      },
+                      {
+                        "allOf": [
+                          { "contains": { "$ref": "#/definitions/turi-kategorija-2" } },
+                          { "contains": { "$ref": "#/definitions/turi-kategorija-3" } }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": ["detalizacija"]
+              }
+            ]
+          }
+        },
+        "required": ["veiklos"]
+      },
+      "then": {
+        "properties": {
+          "dokumentai": {
+            "required": ["proceduru-aprasymas"],
+            "errorMessage": {
+              "required": {
+                "proceduru-aprasymas": "Procedūrų, pagrįstų RVASVT principais, aprašas yra privalomas"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "allOf": [
         {
           "if": {
@@ -2122,6 +2192,18 @@
     "veikla": {
       "type": "string",
       "fetchEnumFrom": "options.activities.getIDs"
+    },
+    "turi-kategorija-1": {
+      "properties": { "kategorija": { "contains": { "const": "1" } } },
+      "required": ["kategorija"]
+    },
+    "turi-kategorija-2": {
+      "properties": { "kategorija": { "contains": { "const": "2" } } },
+      "required": ["kategorija"]
+    },
+    "turi-kategorija-3": {
+      "properties": { "kategorija": { "contains": { "const": "3" } } },
+      "required": ["kategorija"]
     }
   }
 }
