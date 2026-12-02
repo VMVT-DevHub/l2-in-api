@@ -136,7 +136,7 @@
           "elements": [
             {
               "type": "Control",
-              "scope": "#/properties/veiklaviete/properties/pavadinimas/properties/pavad-sutampa",
+              "scope": "#/properties/veiklaviete/properties/pavadinimas/properties/pavad-nesutampa",
               "rule": {
                 "effect": "SHOW",
                 "condition": {
@@ -149,11 +149,15 @@
             {
               "type": "Control",
               "scope": "#/properties/veiklaviete/properties/pavadinimas/properties/pavadinimas",
+              "options": {
+                    "display": "authField",
+                    "key": "companyName"
+                  },
               "rule": {
-                "effect": "HIDE",
+                "effect": "DISABLE",
                 "condition": {
-                  "scope": "#/properties/veiklaviete/properties/pavadinimas/properties/pavad-sutampa",
-                  "schema": { "const": true }
+                  "scope": "#/properties/veiklaviete/properties/pavadinimas/properties/pavad-nesutampa",
+                  "schema": { "const": false }
                 }
               }
             }
