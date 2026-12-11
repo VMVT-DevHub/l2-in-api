@@ -407,9 +407,6 @@
             "title": "Komercinis / lotyniškas pavadinimas (jeigu taikoma)",
             "type": "string"
           },
-          "pagaminimo-data": {
-            "$ref": "#/definitions/data"
-          },
           "partijos": {
             "type": "array",
             "default": [{}],
@@ -421,15 +418,20 @@
                   "title": "Partijos nr. *",
                   "type": "string"
                 },
+                "pagaminimo-data": {
+                  "title": "Pagaminimo data *",
+                  "$ref": "#/definitions/data"
+                },
                 "tinkamumo-naudoti-terminas": {
                   "$ref": "#/definitions/data"
                 }
               },
-              "required": ["partijos-numeris", "tinkamumo-naudoti-terminas"],
+              "required": ["partijos-numeris", "tinkamumo-naudoti-terminas", "pagaminimo-data"],
               "errorMessage": {
                 "required": {
                   "partijos-numeris": "Prekės: Partijos numeris privalomas.",
-                  "tinkamumo-naudoti-terminas": "Prekės: Tinkamumo naudoti terminas privalomas."
+                  "tinkamumo-naudoti-terminas": "Prekės: Tinkamumo naudoti terminas privalomas.",
+                  "pagaminimo-data": "Prekės: Pagaminimo data yra privaloma."
                 }
               }
             }
@@ -543,7 +545,6 @@
         "required": [
           "kpn-kodas",
           "pavadinimas",
-          "pagaminimo-data",
           "pakuotes-tipas",
           "pakuociu-skaicius",
           "neto-kiekis-matas",
@@ -554,7 +555,6 @@
           "required": {
             "kpn-kodas": "Prekės: KPN kodas privalomas.",
             "pavadinimas": "Prekės: Pavadinimas privalomas.",
-            "pagaminimo-data": "Prekės: Pagaminimo data yra privaloma.",
             "pakuotes-tipas": "Prekės: Pakuotės tipas privalomas.",
             "pakuociu-skaicius": "Prekės: Pakuočių skaičius privalomas.",
             "neto-kiekis-matas": "Prekės: Kiekis privalomas.",
