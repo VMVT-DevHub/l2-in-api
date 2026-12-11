@@ -1,6 +1,6 @@
 {
   "type": "object",
-  "title": "Prašymas išduoti eksporto sertifikatą negyvūniam maistui arba maisto sveikumo sertifikatą",
+  "title": "Prašymas išduoti eksporto sertifikatą negyvūniniam maistui arba maisto sveikumo sertifikatą",
   "additionalProperties": false,
   "properties": {
     "siuntejas": {

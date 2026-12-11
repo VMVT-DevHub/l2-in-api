@@ -23,7 +23,7 @@ exports.up = async function (knex) {
     table.integer('spren_vkl_adr_aob').nullable();
     table.string('spren_vkl_adr_wgs').nullable();
     table.integer('spren_vkl_veikla_id').nullable();
-    table.string('spren_vkl_veikla_pavad').nullable();
+    table.text('spren_vkl_veikla_pavad').nullable();
 
     table.date('spren_dok_data').nullable();
     table.string('spren_dok_nr').nullable();
@@ -64,6 +64,7 @@ exports.up = async function (knex) {
     table.string('spren_manager_dep').nullable();
     table.string('spren_susijes_reg_nr').nullable();
     table.date('spren_extra_data').nullable();
+    table.jsonb('spren_det_data').nullable();
   });
 };
 
