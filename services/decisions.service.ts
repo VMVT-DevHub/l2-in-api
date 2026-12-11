@@ -1,6 +1,9 @@
 'use strict';
+import { parse } from 'csv-parse';
+import { camelCase } from 'lodash';
 import moleculer, { Context } from 'moleculer';
 import { Action, Service } from 'moleculer-decorators';
+import fs from 'node:fs';
 import DbConnection from '../mixins/database.mixin';
 import {
   COMMON_DEFAULT_SCOPES,
@@ -214,6 +217,10 @@ export type TransportType<
         type: 'date',
         columnName: 'sprenExtraData',
       },
+      sgpDetail: {
+        type: 'object',
+        columnName: 'sprenDetData',
+      },
     },
     scopes: {
       ...SCOPE_VKO_DECISIONS,
@@ -340,6 +347,7 @@ export default class extends moleculer.Service {
       legal: r.legal,
       createdAt: r.createdAt,
       updatedAt: r.updatedAt,
+      sgp: r.sgpDetail,
     };
   }
 
@@ -371,6 +379,52 @@ export default class extends moleculer.Service {
     } catch {
       return;
     }
+  }
+
+  @Action()
+  async seedDB() {
+    if (process.env.NODE_ENV !== 'local') return;
+
+    const path = `${__dirname}/../database/seed/sprendimai.csv`;
+    if (!fs.existsSync(path)) return;
+
+    const adapter = await this.getAdapter();
+    const columnInfo = await adapter.client.withSchema(schema).table('sprendimai').columnInfo();
+    const columnTypes: Record<string, string> = Object.fromEntries(
+      Object.entries(columnInfo).map(([name, info]: [string, any]) => [camelCase(name), info.type]),
+    );
+
+    const rows: Record<string, any>[] = [];
+    const parser = fs.createReadStream(path).pipe(parse({ columns: true }));
+
+    for await (const record of parser) {
+      const row: Record<string, any> = {};
+
+      for (const [csvColumn, rawValue] of Object.entries(record as Record<string, string>)) {
+        const column = camelCase(csvColumn);
+        const type = columnTypes[column];
+        if (!type) continue;
+
+        let value: any = rawValue;
+        if (value === 'NULL') value = null;
+        else if (value === 'True') value = true;
+        else if (value === 'False') value = false;
+        else if (value === '' && !['text', 'character varying'].includes(type)) value = null;
+
+        row[column] = value;
+      }
+
+      rows.push(row);
+    }
+
+    if (!rows.length) return;
+
+    await adapter.client.batchInsert(`${schema}.sprendimai`, rows, 50);
+    await adapter.client.raw(
+      `SELECT setval(pg_get_serial_sequence('${schema}.sprendimai', 'id'), (SELECT MAX(id) FROM ${schema}.sprendimai))`,
+    );
+
+    this.logger.info(`Seeded ${rows.length} rows into ${schema}.sprendimai`);
   }
 
   @Action({

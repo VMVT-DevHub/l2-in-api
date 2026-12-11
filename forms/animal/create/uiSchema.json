@@ -150,9 +150,9 @@
               "type": "Control",
               "scope": "#/properties/veiklaviete/properties/pavadinimas/properties/pavadinimas",
               "options": {
-                    "display": "authField",
-                    "key": "companyName"
-                  },
+                "display": "authField",
+                "key": "companyName"
+              },
               "rule": {
                 "effect": "DISABLE",
                 "condition": {
@@ -177,7 +177,11 @@
           "elements": [
             {
               "type": "Control",
-              "scope": "#/properties/veiklaviete/properties/pavadinimas/properties/pavadinimas"
+              "scope": "#/properties/veiklaviete/properties/pavadinimas/properties/pavadinimas",
+              "options": {
+                "display": "authField",
+                "keys": ["firstName", "lastName"]
+              }
             }
           ],
           "rule": {

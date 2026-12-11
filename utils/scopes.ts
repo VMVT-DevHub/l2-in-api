@@ -54,3 +54,33 @@ export const VISIBLE_TO_CREATOR_OR_ADMIN_SCOPE_VKO = {
     },
   },
 };
+
+export const VISIBLE_TO_CREATOR_OR_ADMIN_SCOPE_EXPORT_DECISIONS = {
+  names: ['visibleToCreatorOrAdminScopeExportDecisions'],
+  scopes: {
+    visibleToCreatorOrAdminScopeExportDecisions(query: any, ctx: Context<null, MetaSession>) {
+      const session = ctx.meta.session;
+      if (!session?.user?.id) {
+        return { ...query, id: -1 };
+      }
+
+      const requestsTable = process.env.DB_SCHEMA
+        ? `"${process.env.DB_SCHEMA}".requests`
+        : 'requests';
+      const activeOrgCode = session.activeOrgCode ?? null;
+      const activeOrgCodeStr = activeOrgCode != null ? String(activeOrgCode).trim() : '';
+
+      const ownerCondition = activeOrgCodeStr
+        ? 'r.company_code = ?'
+        : 'r.created_by = ? AND r.company_code IS NULL';
+
+      return {
+        ...query,
+        $raw: {
+          condition: `spr_cert_id::text IN (SELECT r.assigned_id FROM ${requestsTable} r WHERE r.form_type = 'certificate' AND r.deleted_at IS NULL AND ${ownerCondition})`,
+          bindings: [activeOrgCodeStr || session.user.id],
+        },
+      };
+    },
+  },
+};
