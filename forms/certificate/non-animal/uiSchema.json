@@ -538,6 +538,7 @@
               "scope": "#/properties/prekes",
               "options": {
                 "display": "modal",
+                "modalWidth": "1000px",
                 "addLabel": "Pridėti prekę",
                 "card": {
                   "title": { "scope": "#/properties/pavadinimas" },
@@ -598,14 +599,6 @@
                             {
                               "type": "Control",
                               "scope": "#/properties/komercinis-lotyniskas-pavadinimas"
-                            },
-                            {
-                              "type": "Control",
-                              "label": "Pagaminimo data (laikotarpis) *",
-                              "scope": "#/properties/pagaminimo-data",
-                              "options": {
-                                "maxDate": "tinkamumo-naudoti-terminas"
-                              }
                             }
                           ]
                         },
@@ -624,6 +617,10 @@
                                     {
                                       "type": "Control",
                                       "scope": "#/properties/partijos-numeris"
+                                    },
+                                     {
+                                      "type": "Control",
+                                      "scope": "#/properties/pagaminimo-data"
                                     },
                                     {
                                       "type": "Control",
