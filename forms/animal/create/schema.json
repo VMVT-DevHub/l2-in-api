@@ -958,11 +958,10 @@
                     "title": "Transporto priemonės valstybinis registracijos Nr. *"
                   }
                 },
-                "required": ["rusis-id", "valstybinis-nr"],
+                "required": ["rusis-id"],
                 "errorMessage": {
                   "required": {
-                    "rusis-id": "Transporto priemonės tipas yra privalomas",
-                    "valstybinis-nr": "Transporto priemonės numeris yra privalomas"
+                    "rusis-id": "Transporto priemonės tipas yra privalomas"
                   }
                 }
               }
@@ -1119,7 +1118,33 @@
             }
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "veikla": { "const": "62" } },
+            "required": ["veikla"]
+          },
+          "then": {
+            "properties": {
+              "transporto-priemones": {
+                "properties": {
+                  "transportas": {
+                    "items": {
+                      "required": ["valstybinis-nr"],
+                      "errorMessage": {
+                        "required": {
+                          "valstybinis-nr": "Transporto priemonės numeris yra privalomas"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "dokumentai": {
       "type": "object",
