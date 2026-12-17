@@ -14,8 +14,18 @@
       "title": "Juridinio asmens kodas *",
       "type": "string",
       "pattern": "^(?:\\d{7}|\\d{9})$",
+      "x-trim": true,
       "errorMessage": {
         "pattern": "Juridinio asmens kodas turi būti galiojantis ir neturėti tarpų"
+      }
+    },
+    "vezejo-imones-kodas": {
+      "title": "Juridinio asmens kodas *",
+      "type": "string",
+      "pattern": "^(?=.*\\d)[A-Za-z\\d](?:[A-Za-z\\d ./-]*[A-Za-z\\d])?$",
+      "x-trim": true,
+      "errorMessage": {
+        "pattern": "Juridinio asmens kodas turi būti galiojantis"
       }
     },
     "vardas-pavarde": {
@@ -114,6 +124,39 @@
         },
         {
           "$ref": "#/definitions/asmuo-su-kodu-be-validacijos"
+        }
+      ]
+    },
+    "vezejas-su-kodu-be-validacijos": {
+      "type": "object",
+      "default": {},
+      "required": ["tipas"],
+      "properties": {
+        "tipas": {
+          "$ref": "#/definitions/asmens-tipas"
+        },
+        "imones-pavadinimas": {
+          "$ref": "#/definitions/imones-pavadinimas"
+        },
+        "vardas-pavarde": {
+          "$ref": "#/definitions/vardas-pavarde"
+        },
+        "imones-kodas": {
+          "$ref": "#/definitions/vezejo-imones-kodas"
+        },
+        "asmens-kodas": {
+          "$ref": "#/definitions/asmens-kodas"
+        }
+      }
+    },
+    "vezejas-su-kodu": {
+      "default": {},
+      "allOf": [
+        {
+          "$ref": "#/definitions/asmuo-su-kodu-validacija"
+        },
+        {
+          "$ref": "#/definitions/vezejas-su-kodu-be-validacijos"
         }
       ]
     },
