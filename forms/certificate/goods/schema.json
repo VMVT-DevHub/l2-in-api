@@ -148,7 +148,7 @@
       "additionalProperties": false,
       "properties": {
         "asmuo": {
-          "$ref": "forms/global/defs.json#/definitions/asmuo-su-kodu-be-validacijos"
+          "$ref": "forms/global/defs.json#/definitions/vezejas-su-kodu-be-validacijos"
         },
         "adresas": {
           "$ref": "#/definitions/adresas"
