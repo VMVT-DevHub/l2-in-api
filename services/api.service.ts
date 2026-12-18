@@ -32,6 +32,8 @@ const API_WHITELIST = [
   'decisions.get',
   'decisions.getAddress',
   'decisions.getAction',
+  'decisions.export.getAll',
+  'decisions.export.get',
 
   'formTypes.formTypes',
   'formTypes.formType',
@@ -54,6 +56,8 @@ const API_WHITELIST = [
   'options.pkp.findIds',
   'options.selfControl.getTree',
   'options.selfControl.getLeafIds',
+  'options.sgp.find',
+  'options.sgp.findIds',
   'options.transportParts.find',
   'options.transportParts.findIds',
   'options.transportTypes.find',
@@ -74,6 +78,7 @@ const API_WHITELIST = [
   'sharepoint.uploadFiles',
   'sharepoint.getDownloadUrlAction',
   'sharepoint.getDecisionDownloadUrlAction',
+  'sharepoint.getExportCertificateDownloadUrlAction',
 ];
 
 @Service({

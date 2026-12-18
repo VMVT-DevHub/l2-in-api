@@ -4,6 +4,7 @@ import { filterCertificateRows } from '../services/reports.certificate.service';
 const rows = [
   {
     id: 101,
+    createdBy: { firstName: 'Jonas', lastName: 'Jonaitis' },
     data: {
       gavejas: {
         asmuo: {
@@ -21,6 +22,7 @@ const rows = [
   },
   {
     id: 202,
+    createdBy: { firstName: 'Ona', lastName: 'Onaitė' },
     data: {
       gavejas: {
         'paskirties-vieta': {
@@ -71,6 +73,10 @@ assert.deepEqual(ids(filterCertificateRows(rows, { kpnCode: '12345678' })), [101
 assert.deepEqual(ids(filterCertificateRows(rows, { kpnCode: '01022999' })), [202]);
 assert.deepEqual(ids(filterCertificateRows(rows, { manufacturerName: 'dairy' })), [101]);
 assert.deepEqual(ids(filterCertificateRows(rows, { manufacturerName: 'holder' })), []);
+assert.deepEqual(ids(filterCertificateRows(rows, { submitter: 'jonas' })), [101]);
+assert.deepEqual(ids(filterCertificateRows(rows, { submitter: 'onaitė ona' })), [202]);
+assert.deepEqual(ids(filterCertificateRows(rows, { submitter: 'Jonas  Jonaitis' })), [101]);
+assert.deepEqual(ids(filterCertificateRows(rows, { submitter: 'petras' })), []);
 assert.deepEqual(
   ids(
     filterCertificateRows(rows, {

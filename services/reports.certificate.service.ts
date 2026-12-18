@@ -29,6 +29,7 @@ export interface CertificateSearchQuery {
   kpnCode?: string;
   status?: string;
   productName?: string;
+  submitter?: string;
 }
 
 export const hasCertificateSearch = ({
@@ -38,8 +39,15 @@ export const hasCertificateSearch = ({
   kpnCode,
   status,
   productName,
+  submitter,
 }: CertificateSearchQuery) =>
-  !!requestId || !!importer || !!manufacturerName || !!kpnCode || !!status || !!productName;
+  !!requestId ||
+  !!importer ||
+  !!manufacturerName ||
+  !!kpnCode ||
+  !!status ||
+  !!productName ||
+  !!submitter;
 
 const norm = (v: any) => (v == null ? '' : String(v)).toLowerCase();
 
@@ -86,11 +94,28 @@ const getKpnCandidates = (item: any): string[] => {
   return candidates.filter(Boolean).map(String);
 };
 
+// Matches "Vardas Pavardė" or "Pavardė Vardas", ignoring case and extra spaces.
+const matchesSubmitter = (createdBy: any, needle: string): boolean => {
+  if (!createdBy || typeof createdBy !== 'object') return false;
+  const first = (createdBy.firstName ?? '').toString().trim();
+  const last = (createdBy.lastName ?? '').toString().trim();
+  const query = needle.trim().replace(/\s+/g, ' ');
+  return [`${first} ${last}`, `${last} ${first}`].some((name) => containsCI(name, query));
+};
+
 export const filterCertificateRows = <
-  T extends { id: string | number; data?: any; status?: string },
+  T extends { id: string | number; data?: any; status?: string; createdBy?: any },
 >(
   rows: T[],
-  { requestId, importer, manufacturerName, kpnCode, status, productName }: CertificateSearchQuery,
+  {
+    requestId,
+    importer,
+    manufacturerName,
+    kpnCode,
+    status,
+    productName,
+    submitter,
+  }: CertificateSearchQuery,
 ): T[] => {
   const kpnDigits = (kpnCode ?? '').replace(/\D/g, '');
   const kpnIsExact = /^\d{8}$/.test(kpnDigits);
@@ -105,6 +130,10 @@ export const filterCertificateRows = <
       if (r.status !== status) {
         return false;
       }
+    }
+
+    if (submitter && !matchesSubmitter(r.createdBy, submitter)) {
+      return false;
     }
 
     const data = r.data;
@@ -167,6 +196,7 @@ export default class extends moleculer.Service {
         kpnCode?: string;
         status?: string;
         productName?: string;
+        submitter?: string;
         [key: string]: any;
       };
       page?: number;
@@ -188,6 +218,7 @@ export default class extends moleculer.Service {
       kpnCode: kpnCodeRawRaw,
       status: statusRaw,
       productName: productNameRaw,
+      submitter: submitterRaw,
       ...safeQuery
     } = incomingQuery;
 
@@ -196,6 +227,7 @@ export default class extends moleculer.Service {
     const manufacturerName = (manufacturerNameRaw ?? '').toString().trim();
     const kpnCodeRaw = (kpnCodeRawRaw ?? '').toString().trim();
     const productName = (productNameRaw ?? '').toString().trim();
+    const submitter = (submitterRaw ?? '').toString().trim();
 
     const searchQuery = {
       requestId,
@@ -204,6 +236,7 @@ export default class extends moleculer.Service {
       kpnCode: kpnCodeRaw,
       status: statusRaw,
       productName,
+      submitter,
     };
 
     const hasSearch = hasCertificateSearch(searchQuery);
@@ -223,7 +256,7 @@ export default class extends moleculer.Service {
       page: effectivePage,
       pageSize: effectivePageSize,
       query: baseQuery,
-      populate: ['formConfig', 'certType'],
+      populate: ['formConfig', 'certType', 'createdBy'],
     });
 
     const ft: FormType = await ctx.call('formTypes.formType', { formType });

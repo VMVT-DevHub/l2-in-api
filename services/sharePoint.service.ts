@@ -1,7 +1,7 @@
 'use strict';
 import Moleculer, { Context, RestSchema } from 'moleculer';
 import { Action, Method, Service } from 'moleculer-decorators';
-import { MetaSession, throwUploadError } from '../types';
+import { MetaSession, throwNotFoundError, throwUploadError } from '../types';
 
 type certType = 'ser' | 'vet'; //first 3 letters  of the req name
 
@@ -12,6 +12,15 @@ type certType = 'ser' | 'vet'; //first 3 letters  of the req name
   },
 })
 export default class SharePointService extends Moleculer.Service {
+  @Method
+  getCacher() {
+    const cacher = this.broker.cacher;
+    if (!cacher) {
+      throw new Error('SharePoint token cache is not available: broker cacher is not configured');
+    }
+    return cacher;
+  }
+
   @Method
   async authenticate(certType: certType) {
     const url = `https://login.microsoftonline.com/${process.env.SHARE_POINT_TENANT_ID}/oauth2/v2.0/token`;
@@ -59,7 +68,7 @@ export default class SharePointService extends Moleculer.Service {
 
     const { token_type, expires_in, access_token } = response;
 
-    await this.broker.cacher.set(
+    await this.getCacher().set(
       `${this.name}_${certType}.token`,
       { token: `${token_type} ${access_token}` },
       expires_in - 60,
@@ -70,10 +79,10 @@ export default class SharePointService extends Moleculer.Service {
   async getToken(certType: certType = 'ser') {
     // await this.broker.cacher.del(`${this.name}_${certType}.token`);
     const tokenKey = `${this.name}_${certType}.token`;
-    let sharePointToken = (await this.broker.cacher.get(tokenKey))?.token;
+    let sharePointToken = (await this.getCacher().get(tokenKey))?.token;
     if (!sharePointToken) {
       await this.authenticate(certType);
-      sharePointToken = (await this.broker.cacher.get(tokenKey))?.token;
+      sharePointToken = (await this.getCacher().get(tokenKey))?.token;
     }
 
     return sharePointToken;
@@ -89,11 +98,12 @@ export default class SharePointService extends Moleculer.Service {
     const token = await this.getToken(certType);
 
     const requestEnvDrive = {
-      ser: process.env.SHARE_POINT_DRIVE_ID,
-      vet: process.env.SHARE_POINT_DRIVE_ID_VET || process.env.SHARE_POINT_DRIVE_ID,
+      ser: process.env.SHARE_POINT_DRIVE_ID_PRIEDAI_IN,
+      vet: process.env.SHARE_POINT_DRIVE_ID_VET || process.env.SHARE_POINT_DRIVE_ID_PRIEDAI_IN,
     };
 
     const url = `${this.settings.baseUrl}/${requestEnvDrive[certType]}/items/${itemId}`;
+    console.log(url);
     const response = await fetch(url, {
       method: 'GET',
       headers: {
@@ -142,17 +152,71 @@ export default class SharePointService extends Moleculer.Service {
   }
 
   @Method
+  async getExportCertificateDownloadUrl(certNo: string): Promise<string> {
+    const token = await this.getToken('ser');
+
+    const requestEnvDrive = {
+      ser: process.env.SHARE_POINT_DRIVE_ID_PRIEDAI,
+      vet: process.env.SHARE_POINT_DECISION_DRIVE_ID_VET,
+    };
+
+    const url = `${this.settings.baseUrl}/${requestEnvDrive['ser']}/root:/${encodeURIComponent(
+      certNo,
+    )}:/children?$expand=listItem($expand=fields($select=documentType))`;
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        Authorization: token,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (response.status === 404) {
+      throwNotFoundError('Certificate file not found.');
+    }
+    if (!response.ok) {
+      throw new Error(`Failed to fetch file info: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    const certificateFile = (data?.value || []).find((item: any) => {
+      const fields = item?.listItem?.fields || {};
+      return (fields.documentType || fields.DocumentType) === 'Sertifikatas';
+    });
+
+    if (!certificateFile?.['@microsoft.graph.downloadUrl']) {
+      throwNotFoundError('Certificate file not found.');
+    }
+
+    return certificateFile['@microsoft.graph.downloadUrl'];
+  }
+
+  @Method
   async uploadChunks(uploadUrl: string, fileStream: any, fileSize: string, requestId: string) {
     const fullFileSize = Number(fileSize);
     const chunkSize = 327680 * 15; // ~4.9mb
     let currentAmountSent = 0;
 
     async function streamToBuffer(stream: NodeJS.ReadableStream) {
-      const chunks: Buffer[] = [];
+      const chunks: Uint8Array[] = [];
+      let totalLength = 0;
       for await (const chunk of stream) {
-        chunks.push(Buffer.from(chunk));
+        const bytes =
+          typeof chunk === 'string'
+            ? new TextEncoder().encode(chunk)
+            : new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength);
+        chunks.push(bytes);
+        totalLength += bytes.length;
       }
-      return Buffer.concat(chunks);
+      const result = new Uint8Array(totalLength);
+      let offset = 0;
+      for (const bytes of chunks) {
+        result.set(bytes, offset);
+        offset += bytes.length;
+      }
+      return result;
     }
 
     const fileBuffer = await streamToBuffer(fileStream);
@@ -178,7 +242,7 @@ export default class SharePointService extends Moleculer.Service {
         }
         responseData = await response.json();
         currentAmountSent += chunk.length;
-      } catch ({ e }) {
+      } catch (e) {
         console.log(e);
         throwUploadError();
       }
@@ -199,8 +263,8 @@ export default class SharePointService extends Moleculer.Service {
     certType: certType,
   ) {
     const requestEnvDrive = {
-      ser: process.env.SHARE_POINT_DRIVE_ID,
-      vet: process.env.SHARE_POINT_DRIVE_ID_VET || process.env.SHARE_POINT_DRIVE_ID,
+      ser: process.env.SHARE_POINT_DRIVE_ID_PRIEDAI_IN,
+      vet: process.env.SHARE_POINT_DRIVE_ID_VET || process.env.SHARE_POINT_DRIVE_ID_PRIEDAI_IN,
     };
     name = name.replace(/["#%*:<>?/\\|]+|[.\s]+$|^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/gi, '-');
 
@@ -295,7 +359,7 @@ export default class SharePointService extends Moleculer.Service {
       const { id, size, '@microsoft.graph.downloadUrl': url } = responseData;
 
       return { name, url, size, requestId: Number(requestId), sharepointFileId: id };
-    } catch ({}) {
+    } catch {
       throwUploadError();
     }
   }
@@ -368,5 +432,18 @@ export default class SharePointService extends Moleculer.Service {
     const certType = ctx?.meta?.['$params']?.certType ?? ctx.params?.certType;
 
     return await this.getDecisionDownloadUrl(itemId, certType);
+  }
+
+  @Action({
+    rest: <RestSchema>{
+      method: 'GET',
+      path: '/downloadExportCertificateUrl/:certNo',
+    },
+  })
+  async getExportCertificateDownloadUrlAction(
+    ctx: Context<{ certNo: string }, { $params: { certNo: string } }>,
+  ) {
+    const certNo = ctx?.meta?.['$params']?.certNo ?? ctx.params?.certNo;
+    return await this.getExportCertificateDownloadUrl(certNo);
   }
 }
