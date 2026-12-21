@@ -66,8 +66,8 @@ To deploy the application to the production environment, create a new GitHub rel
 
 ### Test
 
-The `main` branch of the repository is automatically deployed to the test environment. Any changes pushed to the main
-branch will trigger a new deployment.
+The `develop` branch of the repository is automatically deployed to the test environment. Any changes pushed to the
+develop branch will trigger a new deployment.
 
 To deploy any branch to the test environment use the `Deploy to Test` GitHub action.
 
@@ -82,4 +82,4 @@ This project is licensed under the [MIT License](./LICENSE).
 
 ## IMPORTANT NOTE FOR LOCAL DEV
 
-Place seed files in the database/ folder so the schemas get populated correctly when developing locally. 
+Place seed files in the database/ folder so the schemas get populated correctly when developing locally.
